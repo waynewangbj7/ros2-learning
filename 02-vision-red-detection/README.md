@@ -8,8 +8,6 @@
 
 ## 结果
 
-![](result.png)
-
 红蓝双色包装右侧的红色区域被绿色轮廓框出，左侧蓝色区域未被标记。
 
 - 采集测试：`读到画面: True`，帧尺寸 `(240, 320, 3)`
@@ -21,11 +19,11 @@
 ## 链路
 
 ```
-笔记本内置摄像头 (04f2:b758)
+笔记本内置摄像头
    ↓ usbipd attach --wsl
 Windows ──────────────────→ WSL2 Ubuntu 24.04
                               ↓ modprobe uvcvideo
-                            /dev/video0
+                            V4L2 视频设备
                               ↓ cv2.VideoCapture(0, CAP_V4L2) + MJPG + 320×240
                             HSV 双段红色掩膜
                               ↓ 轮廓检测
@@ -63,9 +61,10 @@ mask_red = cv2.bitwise_or(red_low, red_high)
 ### 1. Windows 侧转发 USB 设备
 
 ```powershell
-usbipd list                       # 找到摄像头，记下 BUSID（如 2-6）
-usbipd bind --busid 2-6           # 管理员，只需一次
-usbipd attach --wsl --busid 2-6   # 每次接入都要执行
+usbipd list
+$cameraBusId = Read-Host '输入当前摄像头的 BUSID'
+usbipd bind --busid $cameraBusId           # Not shared 时，由管理员执行
+usbipd attach --wsl --busid $cameraBusId   # 每次接入时执行
 usbipd list                       # 状态应为 Attached
 ```
 
@@ -74,13 +73,15 @@ usbipd list                       # 状态应为 Attached
 ### 2. Ubuntu 侧确认设备
 
 ```bash
-ls -l /dev/video*
-# 没有设备节点时：
-sudo modprobe uvcvideo
-ls -l /dev/video*
-
-# 权限是 crw------- root root 时，临时授权当前用户
-sudo chown "$USER" /dev/video0
+# 查看设备列表需安装 v4l-utils
+v4l2-ctl --list-devices
+# 输入列表中确认的摄像头设备路径
+read -r -p '摄像头设备路径: ' video_device
+ls -l -- "${video_device:?请先选择摄像头}"
+# 找不到设备时，按需加载 uvcvideo，再重新列出设备
+# sudo modprobe uvcvideo
+# 仅在选定设备归 root 所有且当前用户无法打开时临时授权
+# sudo chown "$USER" -- "${video_device:?请先选择摄像头}"
 ```
 
 > 不要用 `sudo` 启动 ROS 2 节点。
@@ -88,12 +89,12 @@ sudo chown "$USER" /dev/video0
 ### 3. 运行节点
 
 ```bash
-cd ~/guyue_ros2_ws
-source /opt/ros/jazzy/setup.bash
+# 先加载本机 ROS 2 Jazzy 环境，并进入已构建课程包的工作区根目录
 source install/local_setup.bash
 
-# 只有改过 src 下的源码才需要重新编译
-colcon build --packages-select learning_node
+# 改过源码时先构建，再重新加载工作区
+# colcon build --packages-select learning_node
+# source install/local_setup.bash
 
 ros2 run learning_node node_object_webcam
 ```
@@ -101,7 +102,8 @@ ros2 run learning_node node_object_webcam
 ### 4. 用完归还设备
 
 ```powershell
-usbipd detach --busid 2-6     # 把摄像头还给 Windows
+$cameraBusId = Read-Host '输入当前摄像头的 BUSID'
+usbipd detach --busid $cameraBusId
 ```
 
 接入期间 Windows 无法使用这组摄像头。

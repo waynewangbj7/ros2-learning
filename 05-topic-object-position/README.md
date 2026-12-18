@@ -93,25 +93,29 @@ if (self.objectX, self.objectY) != (0, 0):
 ### A：相机
 
 ```bash
-source /opt/ros/jazzy/setup.bash
+# 先加载本机 ROS 2 Jazzy 环境
+# 查看设备列表需安装 v4l-utils
+v4l2-ctl --list-devices
+# 输入列表中确认的摄像头设备路径
+read -r -p '摄像头设备路径: ' video_device
 ros2 run usb_cam usb_cam_node_exe --ros-args \
-  -p video_device:=/dev/video0 -p pixel_format:=mjpeg2rgb \
+  -p video_device:="${video_device:?请先选择摄像头}" -p pixel_format:=mjpeg2rgb \
   -p image_width:=320 -p image_height:=240
 ```
 
 ### B：检测并发布坐标
 
 ```bash
-source /opt/ros/jazzy/setup.bash
-source ~/guyue_ros2_ws/install/local_setup.bash
+# 先加载本机 ROS 2 Jazzy 环境，并进入已构建课程包的工作区根目录
+source install/local_setup.bash
 ros2 run learning_topic interface_object_pub
 ```
 
 ### C：订阅坐标
 
 ```bash
-source /opt/ros/jazzy/setup.bash
-source ~/guyue_ros2_ws/install/local_setup.bash
+# 先加载本机 ROS 2 Jazzy 环境，并进入已构建课程包的工作区根目录
+source install/local_setup.bash
 ros2 run learning_topic interface_object_sub
 ```
 

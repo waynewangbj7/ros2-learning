@@ -24,11 +24,11 @@ topic_webcam_sub
 
 | 阶段 | 证据 |
 |---|---|
-| WSL 取帧 | 重接后 `/dev/video0` 可用；V4L2 + MJPG + 320×240 连续读到 5 帧，每帧形状 `(240, 320, 3)` |
+| WSL 取帧 | 重接后摄像头可用，V4L2 + MJPG + 320×240 连续读到 5 帧，每帧形状 `(240, 320, 3)` |
 | 课程 OpenCV 双节点 | `ros2 topic echo` 收到 **320×240、`bgr8`、`step: 960`、像素 230400 字节**；订阅端弹窗圈出红色区域 |
-| 换成 `usb_cam` | 启动日志记录 `/dev/video0`、320×240、`mmap`、`mjpeg2rgb`，请求 30 FPS；两端同时运行后实时画面正常 |
+| 换成 `usb_cam` | 启动日志记录 320×240、`mmap`、`mjpeg2rgb`，请求 30 FPS。两端同时运行后实时画面正常 |
 
-⚠️ 截图是 **OpenCV 双节点阶段**的证据，不是换装 `usb_cam` 后的截图。`usb_cam` 阶段只有启动日志和人工确认，**没有记录单帧 echo、没测帧率/延迟/识别率**。
+OpenCV 双节点阶段有单帧 `echo` 记录。`usb_cam` 阶段以启动日志和实际画面观察为依据，帧率、延迟和识别率待验证。
 
 ---
 
@@ -37,9 +37,13 @@ topic_webcam_sub
 ### 终端 A：相机发布端
 
 ```bash
-source /opt/ros/jazzy/setup.bash
+# 先加载本机 ROS 2 Jazzy 环境
+# 查看设备列表需安装 v4l-utils
+v4l2-ctl --list-devices
+# 输入列表中确认的摄像头设备路径
+read -r -p '摄像头设备路径: ' video_device
 ros2 run usb_cam usb_cam_node_exe --ros-args \
-  -p video_device:=/dev/video0 \
+  -p video_device:="${video_device:?请先选择摄像头}" \
   -p pixel_format:=mjpeg2rgb \
   -p image_width:=320 \
   -p image_height:=240
@@ -50,8 +54,8 @@ ros2 run usb_cam usb_cam_node_exe --ros-args \
 ### 终端 B：识别订阅端
 
 ```bash
-source /opt/ros/jazzy/setup.bash
-source ~/guyue_ros2_ws/install/local_setup.bash
+# 先加载本机 ROS 2 Jazzy 环境，并进入已构建课程包的工作区根目录
+source install/local_setup.bash
 ros2 run learning_topic topic_webcam_sub
 ```
 

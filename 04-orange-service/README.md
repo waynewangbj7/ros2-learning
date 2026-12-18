@@ -31,8 +31,8 @@
 | 说明 | 内容 |
 |---|---|
 | 坐标含义 | **320×240 图像中的像素位置**，不是距离，也不是三维位置 |
-| 截图 | [橘子轮廓](orange-fruit.png)、[橙色物块](orange-object.png)（叠字前的检测效果） |
-| 叠字 | 以人工确认为准，截图里没有 |
+| 结果 | 橘子及橙色物块均观察到绿色检测轮廓 |
+| 叠字 | 实时坐标叠字经实际操作确认 |
 
 ---
 
@@ -79,22 +79,26 @@ object_detect()
 ### 终端 A：相机
 
 ```bash
-source /opt/ros/jazzy/setup.bash
+# 先加载本机 ROS 2 Jazzy 环境
+# 查看设备列表需安装 v4l-utils
+v4l2-ctl --list-devices
+# 输入列表中确认的摄像头设备路径
+read -r -p '摄像头设备路径: ' video_device
 ros2 run usb_cam usb_cam_node_exe --ros-args \
-  -p video_device:=/dev/video0 -p pixel_format:=mjpeg2rgb \
+  -p video_device:="${video_device:?请先选择摄像头}" -p pixel_format:=mjpeg2rgb \
   -p image_width:=320 -p image_height:=240
 ```
 
 ### 终端 B：服务端
 
 ```bash
-cd ~/guyue_ros2_ws
-source /opt/ros/jazzy/setup.bash
+# 先加载本机 ROS 2 Jazzy 环境，并进入已构建课程包的工作区根目录
 source install/local_setup.bash
 
 # 改过 src 才需要：先语法检查再编译
 python3 -m py_compile src/ros2_21_tutorials/learning_service/learning_service/service_object_server.py
 colcon build --packages-select learning_service
+source install/local_setup.bash
 
 ros2 run learning_service service_object_server
 ```
@@ -102,8 +106,8 @@ ros2 run learning_service service_object_server
 ### 终端 C：查一次坐标
 
 ```bash
-source /opt/ros/jazzy/setup.bash
-source ~/guyue_ros2_ws/install/local_setup.bash
+# 先加载本机 ROS 2 Jazzy 环境，并进入已构建课程包的工作区根目录
+source install/local_setup.bash
 ros2 run learning_service service_object_client
 ```
 

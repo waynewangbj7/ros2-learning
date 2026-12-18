@@ -64,11 +64,10 @@ int main(int argc, char ** argv)
 
 ## 编译与运行
 
+把 `01-my-first-pkg/` 复制到自己的工作区 `src/` 下。加载 ROS 2 Jazzy 环境，从工作区根目录运行：
+
 ```bash
-# 放进工作空间
-cp -r ros2_learning_pkg ~/ros2_ws/src/ros2_learning_pkg
-cd ~/ros2_ws
-colcon build
+colcon build --packages-select ros2_learning_pkg
 source install/setup.bash
 
 ros2 run ros2_learning_pkg talker
@@ -84,8 +83,8 @@ ros2 run ros2_learning_pkg talker
 ## 验证
 
 ```bash
-# 另开一个终端
-source ~/ros2_ws/install/setup.bash
+# 在另一个已加载 Jazzy 的终端进入同一个工作区根目录
+source install/setup.bash
 ros2 topic echo /chatter            # 每秒收到一条字符串
 
 ros2 node info /talker               # 看它发布/订阅了什么
