@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>x3_uav_state_adapter</name>
+  <version>0.0.1</version>
+  <description>Convert Gazebo X3 odometry to the learning workspace UAVState message.</description>
+  <maintainer email="ros2-learning@example.invalid">ROS 2 Learning Maintainers</maintainer>
+  <license>Unspecified</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>nav_msgs</depend>
+  <depend>rclcpp</depend>
+  <depend>tf2</depend>
+  <depend>uav_interfaces</depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>
